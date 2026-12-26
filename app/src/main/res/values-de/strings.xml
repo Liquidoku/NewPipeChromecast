@@ -15,6 +15,17 @@
     <string name="download_path_summary">Heruntergeladene Videodateien werden hier gespeichert</string>
     <string name="download_path_dialog_title">Downloadordner für Videodateien wählen</string>
     <string name="default_resolution_title">Standardauflösung</string>
+    <string name="cast">Streamen</string>
+    <string name="cast_to">Streamen auf …</string>
+    <string name="cast_searching">Geräte werden gesucht …</string>
+    <string name="cast_no_devices_found">Keine Geräte gefunden. Handy und Chromecast müssen mit demselben WLAN verbunden sein.</string>
+    <string name="cast_casting_to">Wird auf %1$s gestreamt</string>
+    <string name="cast_connecting_to">Verbindung mit %1$s wird hergestellt …</string>
+    <string name="cast_connection_failed">Verbindung mit %1$s verloren</string>
+    <string name="cast_playback_failed">%1$s kann das nicht abspielen</string>
+    <string name="cast_not_supported">Es gibt keinen Stream, der gestreamt werden kann</string>
+    <string name="cast_position">Position</string>
+    <string name="cast_volume">Lautstärke</string>
     <string name="play_with_kodi_title">Mit Kodi abspielen</string>
     <string name="kore_not_found">Fehlende Kore-App installieren?</string>
     <string name="show_play_with_kodi_title">Option „Mit Kodi abspielen“ anzeigen</string>

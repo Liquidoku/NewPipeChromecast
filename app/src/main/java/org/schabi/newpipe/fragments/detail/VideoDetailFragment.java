@@ -96,6 +96,7 @@ import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.PlayerIntentType;
 import org.schabi.newpipe.player.PlayerService;
 import org.schabi.newpipe.player.PlayerType;
+import org.schabi.newpipe.player.cast.CastDialogs;
 import org.schabi.newpipe.player.event.OnKeyDownListener;
 import org.schabi.newpipe.player.event.PlayerServiceExtendedEventListener;
 import org.schabi.newpipe.player.helper.PlayerHelper;
@@ -514,6 +515,7 @@ public final class VideoDetailFragment
                         info.getThumbnails())));
         binding.detailControlsOpenInBrowser.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.openUrlInBrowser(requireContext(), info.getUrl())));
+        binding.detailControlsCast.setOnClickListener(makeOnClickListener(this::cast));
         binding.detailControlsPlayWithKodi.setOnClickListener(makeOnClickListener(info ->
                 KoreUtils.playWithKore(requireContext(), Uri.parse(info.getUrl()))));
         if (DEBUG) {
@@ -586,6 +588,19 @@ public final class VideoDetailFragment
             consumer.accept(currentInfo);
             return true;
         };
+    }
+
+    private void cast(final StreamInfo info) {
+        long positionMs = 0;
+        if (isPlayerAvailable() && !player.exoPlayerIsNull()
+                && info.getUrl().equals(player.getVideoUrl())) {
+            positionMs = player.getExoPlayer().getCurrentPosition();
+        }
+        CastDialogs.cast(this, info, positionMs, () -> {
+            if (isPlayerAvailable()) {
+                player.pause();
+            }
+        });
     }
 
     private void openChannel(final String subChannelUrl, final String subChannelName) {
@@ -2111,6 +2126,7 @@ public final class VideoDetailFragment
             binding.detailControlsDownload.setBackgroundColor(transparent);
             binding.detailControlsShare.setBackgroundColor(transparent);
             binding.detailControlsOpenInBrowser.setBackgroundColor(transparent);
+            binding.detailControlsCast.setBackgroundColor(transparent);
             binding.detailControlsPlayWithKodi.setBackgroundColor(transparent);
         }
         if (DeviceUtils.isDesktopMode(getContext())) {

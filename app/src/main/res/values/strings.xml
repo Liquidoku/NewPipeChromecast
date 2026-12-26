@@ -50,6 +50,17 @@
     <string name="default_popup_resolution_title">Default popup resolution</string>
     <string name="show_higher_resolutions_title">Show higher resolutions</string>
     <string name="show_higher_resolutions_summary">Only some devices can play 2K/4K videos</string>
+    <string name="cast">Cast</string>
+    <string name="cast_to">Cast to…</string>
+    <string name="cast_searching">Searching for devices…</string>
+    <string name="cast_no_devices_found">No devices found. Make sure that your phone and the Chromecast are connected to the same Wi-Fi.</string>
+    <string name="cast_casting_to">Casting to %1$s</string>
+    <string name="cast_connecting_to">Connecting to %1$s…</string>
+    <string name="cast_connection_failed">Lost connection to %1$s</string>
+    <string name="cast_playback_failed">%1$s can\'t play this</string>
+    <string name="cast_not_supported">There is no stream that can be cast</string>
+    <string name="cast_position">Position</string>
+    <string name="cast_volume">Volume</string>
     <string name="play_with_kodi_title">Play with Kodi</string>
     <string name="kore_not_found">Install missing Kore app\?</string>
     <string name="show_play_with_kodi_title">Show \"Play with Kodi\" option</string>
