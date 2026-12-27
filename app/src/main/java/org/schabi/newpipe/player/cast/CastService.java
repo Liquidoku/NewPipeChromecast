@@ -7,12 +7,14 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.media.session.MediaController;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.view.Window;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -22,6 +24,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.PendingIntentCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
@@ -63,13 +66,29 @@ public final class CastService extends Service {
     /** The value is {@code null} while nothing is being cast. Only changed on the main thread. */
     private static final MutableLiveData<Cast> CURRENT = new MutableLiveData<>();
 
+    /** Allows to control what is being cast, {@code null} while the service is not running. */
+    private static final MutableLiveData<MediaController> CONTROLLER = new MutableLiveData<>();
+
     private final Observer<Cast> observer = this::onCastChanged;
+    private CastMediaSession mediaSession;
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
 
     @NonNull
     static LiveData<Cast> getCurrent() {
         return CURRENT;
+    }
+
+    /**
+     * Makes the volume keys control the Cast device while something is being cast and the window
+     * is in the foreground. The system does this on its own, but only while the media is playing.
+     *
+     * @param owner  the owner of the window
+     * @param window the window which receives the volume keys
+     */
+    public static void setupVolumeKeys(@NonNull final LifecycleOwner owner,
+                                       @NonNull final Window window) {
+        CONTROLLER.observe(owner, window::setMediaController);
     }
 
     /**
@@ -142,6 +161,8 @@ public final class CastService extends Service {
         wifiLock = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE))
                 .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "NewPipe:cast");
         wifiLock.acquire();
+        mediaSession = new CastMediaSession(this);
+        CONTROLLER.setValue(mediaSession.getController());
     }
 
     @Override
@@ -170,6 +191,8 @@ public final class CastService extends Service {
     @Override
     public void onDestroy() {
         CURRENT.removeObserver(observer);
+        CONTROLLER.setValue(null);
+        mediaSession.release();
         wifiLock.release();
         wakeLock.release();
         super.onDestroy();
@@ -185,6 +208,7 @@ public final class CastService extends Service {
         if (cast == null) {
             stop();
         } else {
+            mediaSession.update(cast);
             notify(cast);
         }
     }

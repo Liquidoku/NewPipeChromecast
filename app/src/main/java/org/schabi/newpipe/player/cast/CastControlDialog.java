@@ -71,13 +71,16 @@ public final class CastControlDialog extends DialogFragment {
                 });
 
         final CastService.Cast cast = CastService.getCurrent().getValue();
-        return new AlertDialog.Builder(requireContext())
+        final AlertDialog alertDialog = new AlertDialog.Builder(requireContext())
                 .setTitle(cast == null ? "" : cast.media.title)
                 .setView(binding.getRoot())
                 .setPositiveButton(R.string.close, null)
                 .setNegativeButton(R.string.stop,
                         (dialog, which) -> withCast(current -> current.session.close()))
                 .create();
+        // the keys are not passed on to the window of the activity
+        CastService.setupVolumeKeys(this, alertDialog.getWindow());
+        return alertDialog;
     }
 
     @Override
