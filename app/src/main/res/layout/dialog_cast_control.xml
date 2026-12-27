@@ -45,14 +45,42 @@
                 tools:text="12:34" />
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/cast_play_pause"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_gravity="center_horizontal"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/pause"
-            android:src="@drawable/ic_pause" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/cast_rewind"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:contentDescription="@string/cast_rewind"
+                android:text="−30 s"
+                android:textAllCaps="false"
+                tools:ignore="HardcodedText" />
+
+            <ImageButton
+                android:id="@+id/cast_play_pause"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginHorizontal="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pause"
+                android:src="@drawable/ic_pause" />
+
+            <Button
+                android:id="@+id/cast_forward"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:contentDescription="@string/cast_forward"
+                android:text="+30 s"
+                android:textAllCaps="false"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

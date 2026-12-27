@@ -36,6 +36,10 @@ public final class CastControlDialog extends DialogFragment {
     public Dialog onCreateDialog(@Nullable final Bundle savedInstanceState) {
         binding = DialogCastControlBinding.inflate(getLayoutInflater());
         binding.castPlayPause.setOnClickListener(v -> withCast(CastService::playPause));
+        binding.castRewind.setOnClickListener(v -> withCast(
+                cast -> cast.session.seekBy(-CastService.SEEK_OFFSET_MS)));
+        binding.castForward.setOnClickListener(v -> withCast(
+                cast -> cast.session.seekBy(CastService.SEEK_OFFSET_MS)));
         binding.castPositionSeekBar.setOnSeekBarChangeListener(
                 new SimpleOnSeekBarChangeListener() {
                     @Override
@@ -130,8 +134,12 @@ public final class CastControlDialog extends DialogFragment {
                 paused ? R.drawable.ic_play_arrow : R.drawable.ic_pause);
         binding.castPlayPause.setContentDescription(
                 getString(paused ? R.string.play : R.string.pause));
-        binding.castPositionLayout.setVisibility(
-                cast.status.durationMs > 0 ? View.VISIBLE : View.GONE);
+        final int seekVisibility = cast.status.durationMs > 0 ? View.VISIBLE : View.GONE;
+        binding.castPositionLayout.setVisibility(seekVisibility);
+        binding.castRewind.setVisibility(seekVisibility);
+        binding.castForward.setVisibility(seekVisibility);
+        binding.castRewind.setEnabled(!connecting);
+        binding.castForward.setEnabled(!connecting);
         binding.castPositionSeekBar.setEnabled(!connecting);
         binding.castVolumeSeekBar.setEnabled(!connecting);
         if (!changingVolume) {

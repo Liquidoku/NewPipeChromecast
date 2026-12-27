@@ -60,6 +60,8 @@
     <string name="cast_playback_failed">%1$s can\'t play this</string>
     <string name="cast_not_supported">There is no stream that can be cast</string>
     <string name="cast_position">Position</string>
+    <string name="cast_rewind">Rewind 30 seconds</string>
+    <string name="cast_forward">Forward 30 seconds</string>
     <string name="cast_volume">Volume</string>
     <string name="play_with_kodi_title">Play with Kodi</string>
     <string name="kore_not_found">Install missing Kore app\?</string>

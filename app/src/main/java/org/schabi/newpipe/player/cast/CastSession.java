@@ -122,9 +122,30 @@ final class CastSession implements Closeable {
     }
 
     void seekTo(final long positionMs) {
+        final CastStatus old;
+        synchronized (this) {
+            if (mediaSessionId == -1) {
+                return; // not loaded yet
+            }
+            old = status;
+        }
         final JsonObject request = new JsonObject();
         request.put("currentTime", positionMs / 1000.0);
         sendMediaCommand(request, "SEEK");
+        // Don't wait for the device, so that seeking multiple times in a row adds up
+        updateStatus(new CastStatus(old.state, positionMs, old.durationMs, old.volume));
+    }
+
+    /**
+     * Seeks relative to the current position.
+     *
+     * @param offsetMs by how much to seek forward, or backward if negative
+     */
+    void seekBy(final long offsetMs) {
+        final CastStatus current = getStatus();
+        if (current.durationMs > 0) { // otherwise it's a livestream
+            seekTo(Math.max(0, Math.min(current.durationMs, current.getPositionMs() + offsetMs)));
+        }
     }
 
     void setVolume(final double volume) {

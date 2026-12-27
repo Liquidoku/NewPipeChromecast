@@ -62,6 +62,16 @@ final class CastMediaSession {
             }
 
             @Override
+            public void onRewind() {
+                withCast(cast -> cast.session.seekBy(-CastService.SEEK_OFFSET_MS));
+            }
+
+            @Override
+            public void onFastForward() {
+                withCast(cast -> cast.session.seekBy(CastService.SEEK_OFFSET_MS));
+            }
+
+            @Override
             public void onSeekTo(final long position) {
                 withCast(cast -> cast.session.seekTo(position));
             }
@@ -91,6 +101,7 @@ final class CastMediaSession {
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
                         | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP
+                        | PlaybackState.ACTION_REWIND | PlaybackState.ACTION_FAST_FORWARD
                         | PlaybackState.ACTION_SEEK_TO)
                 .setState(state, status.getPositionMs(), 1)
                 .build());

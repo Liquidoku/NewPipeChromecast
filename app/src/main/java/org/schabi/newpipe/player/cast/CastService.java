@@ -1,5 +1,7 @@
 package org.schabi.newpipe.player.cast;
 
+import static androidx.media.app.NotificationCompat.MediaStyle;
+
 import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.PendingIntent;
@@ -58,8 +60,13 @@ public final class CastService extends Service {
         }
     }
 
+    /** By how much the buttons for seeking change the position. */
+    static final int SEEK_OFFSET_MS = 30_000;
+
     private static final int NOTIFICATION_ID = 123_791;
     private static final String ACTION_PLAY_PAUSE = "org.schabi.newpipe.player.cast.PLAY_PAUSE";
+    private static final String ACTION_REWIND = "org.schabi.newpipe.player.cast.REWIND";
+    private static final String ACTION_FORWARD = "org.schabi.newpipe.player.cast.FORWARD";
     private static final String ACTION_STOP = "org.schabi.newpipe.player.cast.STOP";
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
@@ -182,6 +189,10 @@ public final class CastService extends Service {
         final String action = intent == null ? null : intent.getAction();
         if (ACTION_PLAY_PAUSE.equals(action)) {
             playPause(cast);
+        } else if (ACTION_REWIND.equals(action)) {
+            cast.session.seekBy(-SEEK_OFFSET_MS);
+        } else if (ACTION_FORWARD.equals(action)) {
+            cast.session.seekBy(SEEK_OFFSET_MS);
         } else if (ACTION_STOP.equals(action)) {
             cast.session.close();
         }
@@ -239,13 +250,30 @@ public final class CastService extends Service {
                         PendingIntent.FLAG_UPDATE_CURRENT, false));
         if (cast != null) {
             final boolean paused = cast.status.state == CastStatus.State.PAUSED;
+            final boolean seekable = cast.status.durationMs > 0;
             builder.setContentTitle(cast.media.title)
-                    .setContentText(getString(R.string.cast_casting_to, cast.device.name))
-                    .addAction(paused ? R.drawable.ic_play_arrow : R.drawable.ic_pause,
-                            getString(paused ? R.string.play : R.string.pause),
-                            createActionIntent(ACTION_PLAY_PAUSE))
-                    .addAction(R.drawable.ic_close, getString(R.string.stop),
-                            createActionIntent(ACTION_STOP));
+                    .setContentText(getString(R.string.cast_casting_to, cast.device.name));
+            if (seekable) {
+                builder.addAction(R.drawable.ic_fast_rewind, getString(R.string.cast_rewind),
+                        createActionIntent(ACTION_REWIND));
+            }
+            builder.addAction(paused ? R.drawable.ic_play_arrow : R.drawable.ic_pause,
+                    getString(paused ? R.string.play : R.string.pause),
+                    createActionIntent(ACTION_PLAY_PAUSE));
+            if (seekable) {
+                builder.addAction(R.drawable.ic_fast_forward, getString(R.string.cast_forward),
+                        createActionIntent(ACTION_FORWARD));
+            }
+            builder.addAction(R.drawable.ic_close, getString(R.string.stop),
+                    createActionIntent(ACTION_STOP));
+            // other notifications can only have three actions
+            final MediaStyle style = new MediaStyle();
+            if (seekable) {
+                style.setShowActionsInCompactView(0, 1, 2);
+            } else {
+                style.setShowActionsInCompactView(0, 1);
+            }
+            builder.setStyle(style);
         }
         return builder.build();
     }
