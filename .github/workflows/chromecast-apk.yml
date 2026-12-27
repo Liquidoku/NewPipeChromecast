@@ -1,0 +1,64 @@
+# Builds an APK that is always signed with the same key, so that it can be installed as an update.
+# The key is the base64 encoded keystore in the repository secret SIGNING_KEY.
+name: Chromecast APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - chromecast
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: "temurin"
+          cache: 'gradle'
+
+      # The build signs with the debug key, so it's enough to provide our own key in its place
+      - name: Set up signing key
+        id: key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/android"
+          echo "ANDROID_USER_HOME=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
+          if [ -n "$SIGNING_KEY" ]; then
+            keystore="$RUNNER_TEMP/android/debug.keystore"
+            printf '%s' "$SIGNING_KEY" | base64 --decode --ignore-garbage > "$keystore"
+            fingerprint=$(keytool -list -v -keystore "$keystore" -storepass android \
+              -alias androiddebugkey | sed -n 's/.*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')
+            test -n "$fingerprint"
+            echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK and run tests
+        run: ./gradlew assembleContinuous testDebugUnitTest --stacktrace -DskipFormatKtlint
+
+      - name: Check signature
+        env:
+          FINGERPRINT: ${{ steps.key.outputs.fingerprint }}
+        run: |
+          if [ -z "$FINGERPRINT" ]; then
+            echo "::error::The build works, but the secret SIGNING_KEY is missing. Add it and re-run."
+            exit 1
+          fi
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs app/build/outputs/apk/continuous/*.apk \
+            | grep "SHA-256 digest: $FINGERPRINT"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: NewPipe-Chromecast
+          path: app/build/outputs/apk/continuous/*.apk
